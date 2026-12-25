@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Tic Tac Toe
+Comment=Two-player tic tac toe
+Exec=tictactoe
+Icon=io.github.waqid.TicTacToe
+Categories=Game;BoardGame;
+Terminal=false

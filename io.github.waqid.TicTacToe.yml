@@ -1,0 +1,28 @@
+app-id: io.github.waqid.TicTacToe
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: tictactoe
+finish-args:
+  - --socket=x11
+  - --share=ipc
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+modules:
+  - name: tictactoe
+    buildsystem: simple
+    build-commands:
+      # crates come from ./vendor (run `cargo vendor` first); flatpak builds have no network
+      - cargo build --release --offline --config 'source.crates-io.replace-with="vendored"' --config 'source.vendored.directory="vendor"'
+      - install -Dm755 target/release/tictactoe /app/bin/tictactoe
+      - install -Dm644 data/io.github.waqid.TicTacToe.desktop /app/share/applications/io.github.waqid.TicTacToe.desktop
+      - install -Dm644 data/io.github.waqid.TicTacToe.svg /app/share/icons/hicolor/scalable/apps/io.github.waqid.TicTacToe.svg
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - target
+          - build-dir
+          - .flatpak-builder
