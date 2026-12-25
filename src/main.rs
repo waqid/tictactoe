@@ -1,4 +1,5 @@
 use minifb::{Key, KeyRepeat, MouseButton, MouseMode, Window, WindowOptions};
+use std::hash::{BuildHasher, Hasher, RandomState};
 
 const CELL: usize = 120;
 const SIZE: usize = CELL * 3;
@@ -24,11 +25,12 @@ const TITLE: Font = Font { alpha: include_bytes!("../data/font-title.gray"), w: 
 const BODY: Font = Font { alpha: include_bytes!("../data/font-body.gray"), w: 12, h: 24 };
 
 // (text, top y, font)
-const ABOUT: [(&str, usize, Font); 5] = [
+const ABOUT: [(&str, usize, Font); 6] = [
     ("Tic Tac Toe", 78, TITLE),
-    (concat!("Version ", env!("CARGO_PKG_VERSION")), 135, BODY),
-    ("A two-player game", 170, BODY),
-    ("By Waqid", 205, BODY),
+    (concat!("Version ", env!("CARGO_PKG_VERSION")), 130, BODY),
+    ("For one or two players", 160, BODY),
+    ("By Waqid", 190, BODY),
+    ("C to switch opponent", 230, BODY),
     ("F1 to close", 256, BODY),
 ];
 
@@ -36,6 +38,21 @@ fn winning_line(b: &[char; 9]) -> Option<&'static [usize; 3]> {
     LINES
         .iter()
         .find(|l| b[l[0]] != ' ' && b[l[0]] == b[l[1]] && b[l[1]] == b[l[2]])
+}
+
+// Takes a win, else blocks one, else picks any empty square: beatable on purpose
+fn computer_move(b: &[char; 9], random: usize) -> usize {
+    let empty: Vec<usize> = (0..9).filter(|&i| b[i] == ' ').collect();
+    for mark in ['O', 'X'] {
+        for &i in &empty {
+            let mut next = *b;
+            next[i] = mark;
+            if winning_line(&next).is_some() {
+                return i;
+            }
+        }
+    }
+    empty[random % empty.len()]
 }
 
 // `zoom` is each mark's size in percent
@@ -105,6 +122,8 @@ fn main() {
     let mut was_down = false;
     let mut redraw = true;
     let mut about = false;
+    let mut vs_computer = false;
+    let mut thinking = 0; // frames the computer has waited
     let mut frame = 0; // since the win
 
     while window.is_open() {
@@ -114,6 +133,17 @@ fn main() {
         if f1 || (about && (click || window.is_key_pressed(Key::Escape, KeyRepeat::No))) {
             about = !about;
             redraw = true;
+        } else if !about && window.is_key_pressed(Key::C, KeyRepeat::No) {
+            vs_computer = !vs_computer;
+            thinking = 0;
+            redraw = true;
+        } else if vs_computer && player == 'O' && !over && !about {
+            thinking += 1;
+            if thinking == 30 {
+                b[computer_move(&b, RandomState::new().build_hasher().finish() as usize)] = 'O';
+                (player, thinking) = ('X', 0);
+                redraw = true;
+            }
         } else if click {
             redraw = true;
             if over {
@@ -130,9 +160,17 @@ fn main() {
         if redraw {
             let status = match line {
                 _ if about => "About Tic Tac Toe".to_string(),
+                Some(l) if vs_computer => {
+                    let who = if b[l[0]] == 'X' { "You win" } else { "Computer wins" };
+                    format!("{who}! Click to restart (F1: About)")
+                }
                 Some(l) => format!("{} wins! Click to restart (F1: About)", b[l[0]]),
                 None if !b.contains(&' ') => "Draw! Click to restart (F1: About)".to_string(),
-                None => format!("Tic Tac Toe - {player}'s turn (F1: About)"),
+                None if vs_computer => {
+                    let who = if player == 'X' { "Your" } else { "Computer's" };
+                    format!("{who} turn (C: 2 players, F1: About)")
+                }
+                None => format!("{player}'s turn (C: vs computer, F1: About)"),
             };
             over = line.is_some() || !b.contains(&' ');
             window.set_title(&status);
@@ -166,6 +204,16 @@ fn detects_winner() {
     assert_eq!(winning_line(&['O', ' ', ' ', ' ', 'O', ' ', ' ', ' ', 'O']), Some(&[0, 4, 8]));
     assert_eq!(winning_line(&['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X', 'X']), None);
     assert_eq!(winning_line(&[' '; 9]), None);
+}
+
+#[test]
+fn computer_wins_then_blocks_then_picks_empty() {
+    // both sides can win: take the win at 5, not the block at 2
+    assert_eq!(computer_move(&['X', 'X', ' ', 'O', 'O', ' ', 'X', ' ', ' '], 0), 5);
+    assert_eq!(computer_move(&['X', 'X', ' ', ' ', 'O', ' ', ' ', ' ', ' '], 0), 2);
+    let b = ['X', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' '];
+    assert!((0..20).chain([usize::MAX]).all(|random| b[computer_move(&b, random)] == ' '));
+    assert_eq!(computer_move(&['X', 'O', 'X', 'X', 'O', 'O', 'O', 'X', ' '], 7), 8);
 }
 
 #[test]

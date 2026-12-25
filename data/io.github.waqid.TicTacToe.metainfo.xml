@@ -2,14 +2,14 @@
 <component type="desktop-application">
   <id>io.github.waqid.TicTacToe</id>
   <name>Tic Tac Toe</name>
-  <summary>Play tic tac toe with a friend</summary>
+  <summary>Play tic tac toe with a friend or the computer</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT AND OFL-1.1</project_license>
   <developer id="io.github.waqid">
     <name>Waqid</name>
   </developer>
   <description>
-    <p>A small tic tac toe game for two players sharing one mouse. Click a square to place your mark; the title bar shows whose turn it is.</p>
+    <p>A small tic tac toe game for two players sharing one mouse, or one player against the computer. Click a square to place your mark; the title bar shows whose turn it is.</p>
     <p>Get three in a row to set off confetti, then click to play again.</p>
   </description>
   <launchable type="desktop-id">io.github.waqid.TicTacToe.desktop</launchable>
@@ -18,16 +18,21 @@
   <url type="vcs-browser">https://github.com/waqid/tictactoe</url>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/waqid/tictactoe/v0.1.0/data/screenshots/win.png</image>
+      <image>https://raw.githubusercontent.com/waqid/tictactoe/v0.2.0/data/screenshots/win.png</image>
       <caption>X wins with three in a row</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/waqid/tictactoe/v0.1.0/data/screenshots/about.png</image>
+      <image>https://raw.githubusercontent.com/waqid/tictactoe/v0.2.0/data/screenshots/about.png</image>
       <caption>The About panel</caption>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.0" date="2026-12-25">
+      <description>
+        <p>Play against the computer: press C to switch between one and two players.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-25">
       <description>
         <p>First release: two-player game with win celebrations and an About panel.</p>

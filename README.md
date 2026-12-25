@@ -1,6 +1,6 @@
 # Tic Tac Toe
 
-A small two-player tic tac toe game for Linux desktops, written in Rust and packaged as a Flatpak.
+A small tic tac toe game for one or two players for Linux desktops, written in Rust and packaged as a Flatpak.
 
 ## The idea
 
@@ -14,6 +14,8 @@ Keep it as small as possible while still being a real desktop app:
 ## How to play
 
 Two players share one mouse. Click a square to place X (pink), then O (blue), taking turns. The title bar shows whose turn it is, then `X wins!`, `O wins!` or `Draw!`. A win sets off confetti and makes the winning marks pulse. Click anywhere after the game ends to start again.
+
+Press C to switch between two players and playing against the computer, keeping the current board. You are X and the computer is O. It takes a win when it can, blocks yours, and otherwise picks a random square, so you can beat it.
 
 Press F1 for the About panel; F1, Esc or a click closes it without touching the game.
 
@@ -59,7 +61,7 @@ io.github.waqid.TicTacToe.yml      Flatpak build recipe
 
 ```sh
 cargo run --release
-cargo test           # win detection, drawing and About text tests
+cargo test           # win detection, computer moves, drawing and About text tests
 ```
 
 ## Build and install the Flatpak
